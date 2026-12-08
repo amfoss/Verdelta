@@ -1,0 +1,38 @@
+name: Synthetic evaluation
+
+# Manual: traces 17 harmless synthetic pairs for real (about 10-20 minutes).
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "clean runs per version"
+        default: "2"
+
+jobs:
+  eval:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install strace and allow user namespaces (network isolation)
+        run: |
+          sudo apt-get update && sudo apt-get install -y strace
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: pip install -e .
+      - run: verdelta doctor
+      - run: python examples/synthetic/build.py
+      - name: Evaluate
+        run: |
+          verdelta eval examples/synthetic/manifest.toml -o eval-out --decoys \
+            --runs "${{ inputs.runs }}" --results eval-results.json --report eval-report.md
+      - run: cat eval-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-eval
+          path: |
+            eval-results.json
+            eval-report.md

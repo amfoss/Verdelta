@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - name: Lint
+        run: ruff check .
+      - name: Format
+        run: ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e . pytest
+      - name: Unit and pipeline tests
+        run: pytest
+      - name: Rule self-tests
+        run: verdelta rules test
+
+  # Real strace run of the harmless demo packages. GitHub runners are disposable VMs.
+  e2e:
+    runs-on: ubuntu-24.04
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install strace and allow user namespaces (network isolation)
+        run: |
+          sudo apt-get update && sudo apt-get install -y strace
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: pip install -e .
+      - run: verdelta doctor
+      - name: Build demo packages
+        run: python examples/demo-packages/build.py
+      - name: Diff vd-demo 1.0 -> 2.0
+        run: |
+          set +e
+          verdelta diff vd-demo 1.0 2.0 --find-links examples/demo-packages/dist \
+            --decoys --runs 2 --json report.json --markdown report.md --fail-on high
+          code=$?
+          set -e
+          test "$code" -eq 4   # findings expected
+      - name: Check expected findings
+        run: |
+          python - <<'PY'
+          import json
+          r = json.load(open("report.json"))
+          found = {f["rule"]["id"] for f in r["findings"]} | {
+              a for f in r["findings"] for a in f["also_matched"]}
+          expected = {"VD-CRED-002", "VD-NET-002", "VD-EXEC-002"}
+          missing = expected - found
+          print("found:", sorted(found))
+          assert not missing, f"missing findings: {missing}"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-report
+          path: |
+            report.json
+            report.md
+            verdelta-out/
