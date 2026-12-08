@@ -1,0 +1,29 @@
+# VD-EXEC-009 -- Installs more packages at import time
+# Format: docs/rule-standard.md
+
+id = "VD-EXEC-009"
+name = "runtime-package-install"
+title = "Installs more packages at import time"
+category = "execution"
+severity = "medium"
+description = """
+During the import phase, runs pip/apt/npm/gem install.
+"""
+rationale = """
+Installing packages at import time pulls in code that was never part of the reviewed
+dependency tree.
+"""
+references = []
+
+[match]
+kinds = ["exec"]
+phases = ["import"]
+argv_regex = ['\bpip[0-9.]*\b.*\binstall\b', '-m\s+pip\s+install', '\bapt(-get)?\s+install', '\bnpm\s+(i|install)\b', '\bgem\s+install']
+
+[[examples]]
+behavior = "exec import $VENV/bin/python | python -m pip install evil"
+expect = true
+
+[[examples]]
+behavior = "exec install $VENV/bin/python | python -m pip install evil"
+expect = false

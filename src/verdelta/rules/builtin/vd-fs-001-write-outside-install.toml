@@ -1,0 +1,40 @@
+# VD-FS-001 -- Writes outside the install location
+# Format: docs/rule-standard.md
+
+id = "VD-FS-001"
+name = "write-outside-install"
+title = "Writes outside the install location"
+category = "filesystem"
+severity = "medium"
+description = """
+Creates, writes, renames, deletes or chmods a path outside site-packages, the venv, the
+sandbox temp/work dirs, ~/.cache and /dev.
+"""
+rationale = """
+Installing or importing a library should only touch its own files and caches; writes
+elsewhere change the system beyond the package.
+"""
+false_positives = """
+Libraries that create their config directory (e.g. ~/.config/<name>) on first import.
+"""
+references = []
+
+[match]
+kinds = ["file_write", "file_rename", "file_delete", "dir_create", "file_chmod"]
+exclude_targets = ["$SITE/*", "$VENV/*", "$TMP/*", "$WORK/*", "$WHEELHOUSE/*", "$HOME/.cache/*", "/dev/*", "/tmp/*", "/proc/<pid>/*", "/proc/self/*"]
+
+[[examples]]
+behavior = "file_write import $HOME/.config/app/state.json"
+expect = true
+
+[[examples]]
+behavior = "file_write import /etc/hosts"
+expect = true
+
+[[examples]]
+behavior = "file_write import $HOME/.cache/app/x"
+expect = false
+
+[[examples]]
+behavior = "file_write install $SITE/foo/**"
+expect = false

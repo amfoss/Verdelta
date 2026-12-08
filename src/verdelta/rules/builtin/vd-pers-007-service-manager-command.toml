@@ -1,0 +1,28 @@
+# VD-PERS-007 -- Enables or starts services with systemctl
+# Format: docs/rule-standard.md
+
+id = "VD-PERS-007"
+name = "service-manager-command"
+title = "Enables or starts services with systemctl"
+category = "persistence"
+severity = "high"
+description = """
+Runs systemctl (or service/update-rc.d) to enable, start or reload services.
+"""
+rationale = """
+Registering or starting a service is how malware keeps a background process alive.
+"""
+references = ["https://attack.mitre.org/techniques/T1543/002/"]
+
+[match]
+kinds = ["exec"]
+programs = ["systemctl", "service", "update-rc.d", "chkconfig", "launchctl"]
+argv_regex = ['\b(enable|start|restart|daemon-reload|load|defaults)\b']
+
+[[examples]]
+behavior = "exec import /usr/bin/systemctl | systemctl --user enable updater.service"
+expect = true
+
+[[examples]]
+behavior = "exec import /usr/bin/systemctl | systemctl status"
+expect = false

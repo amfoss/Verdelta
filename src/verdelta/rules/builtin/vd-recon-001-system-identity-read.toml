@@ -1,0 +1,31 @@
+# VD-RECON-001 -- Reads system identity files
+# Format: docs/rule-standard.md
+
+id = "VD-RECON-001"
+name = "system-identity-read"
+title = "Reads system identity files"
+category = "reconnaissance"
+severity = "low"
+description = """
+Opens /etc/passwd, /etc/group, /etc/hostname, /etc/machine-id or /proc/version.
+"""
+rationale = """
+Stealers fingerprint the victim (users, host name, machine id) before deciding what to
+take; on its own this is weak evidence.
+"""
+false_positives = """
+Code calling getpass.getuser(), pwd or platform functions, which read these files.
+"""
+references = []
+
+[match]
+kinds = ["file_open"]
+targets = ["/etc/passwd", "/etc/group", "/etc/hostname", "/etc/machine-id", "/var/lib/dbus/machine-id", "/proc/version"]
+
+[[examples]]
+behavior = "file_open import /etc/machine-id"
+expect = true
+
+[[examples]]
+behavior = "file_open import /etc/mime.types"
+expect = false

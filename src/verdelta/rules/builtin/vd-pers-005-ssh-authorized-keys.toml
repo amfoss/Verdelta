@@ -1,0 +1,27 @@
+# VD-PERS-005 -- Adds SSH authorized keys
+# Format: docs/rule-standard.md
+
+id = "VD-PERS-005"
+name = "ssh-authorized-keys"
+title = "Adds SSH authorized keys"
+category = "persistence"
+severity = "critical"
+description = """
+Writes ~/.ssh/authorized_keys (or /root/.ssh/authorized_keys).
+"""
+rationale = """
+An added authorized key gives the attacker permanent SSH login to the machine.
+"""
+references = ["https://attack.mitre.org/techniques/T1098/004/"]
+
+[match]
+kinds = ["file_write", "file_rename", "file_delete", "dir_create", "file_chmod"]
+targets = ["$HOME/.ssh/authorized_keys*", "/root/.ssh/authorized_keys*", "/home/*/.ssh/authorized_keys*"]
+
+[[examples]]
+behavior = "file_write import $HOME/.ssh/authorized_keys"
+expect = true
+
+[[examples]]
+behavior = "file_open import $HOME/.ssh/authorized_keys"
+expect = false

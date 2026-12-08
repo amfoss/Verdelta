@@ -1,0 +1,33 @@
+# VD-NET-004 -- Contacts a paste, webhook or tunnelling service
+# Format: docs/rule-standard.md
+
+id = "VD-NET-004"
+name = "exfiltration-service-domain"
+title = "Contacts a paste, webhook or tunnelling service"
+category = "network"
+severity = "critical"
+description = """
+Resolves a domain of a service commonly abused to receive stolen data or tunnel traffic
+(Discord/Telegram webhooks, paste sites, request bins, ngrok, OAST/canary domains).
+"""
+rationale = """
+These services let attackers receive stolen data without running their own servers; they
+are a hallmark of PyPI credential stealers.
+"""
+references = ["https://attack.mitre.org/techniques/T1567/"]
+
+[match]
+kinds = ["dns"]
+targets = ["discord.com", "*.discord.com", "discordapp.com", "*.discordapp.com", "api.telegram.org", "pastebin.com", "*.pastebin.com", "hastebin.com", "paste.ee", "0x0.st", "transfer.sh", "file.io", "gofile.io", "*.gofile.io", "anonfiles.com", "webhook.site", "*.webhook.site", "*.requestbin.net", "*.pipedream.net", "*.m.pipedream.net", "*.ngrok.io", "*.ngrok-free.app", "*.ngrok.app", "*.trycloudflare.com", "*.serveo.net", "*.loca.lt", "*.localtunnel.me", "*.oast.fun", "*.oast.me", "*.oast.pro", "*.oast.live", "*.oast.site", "*.oast.online", "*.oastify.com", "*.interact.sh", "*.burpcollaborator.net", "*.canarytokens.com", "*.dnslog.cn", "*.ceye.io"]
+
+[[examples]]
+behavior = "dns import discord.com"
+expect = true
+
+[[examples]]
+behavior = "dns import abc123.oast.fun"
+expect = true
+
+[[examples]]
+behavior = "dns import notdiscord.com"
+expect = false

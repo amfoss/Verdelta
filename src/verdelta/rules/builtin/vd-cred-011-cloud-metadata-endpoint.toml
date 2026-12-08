@@ -1,0 +1,36 @@
+# VD-CRED-011 -- Contacts the cloud instance metadata service
+# Format: docs/rule-standard.md
+
+id = "VD-CRED-011"
+name = "cloud-metadata-endpoint"
+title = "Contacts the cloud instance metadata service"
+category = "credential-access"
+severity = "critical"
+description = """
+Connects to 169.254.169.254 (or its IPv6/DNS aliases) or resolves
+metadata.google.internal.
+"""
+rationale = """
+On cloud machines and CI runners the metadata service hands out temporary credentials
+for the whole instance; packages contact it to steal them.
+"""
+false_positives = """
+Cloud SDKs probing the platform when explicitly configured to.
+"""
+references = ["https://attack.mitre.org/techniques/T1552/005/"]
+
+[match]
+kinds = ["connect", "dns"]
+targets = ["169.254.169.254:*", "[fd00:ec2::254]:*", "169.254.170.2:*", "metadata.google.internal", "metadata.azure.com", "instance-data*"]
+
+[[examples]]
+behavior = "connect import 169.254.169.254:80"
+expect = true
+
+[[examples]]
+behavior = "dns import metadata.google.internal"
+expect = true
+
+[[examples]]
+behavior = "connect import 169.254.1.1:80"
+expect = false

@@ -1,0 +1,36 @@
+# VD-CRED-007 -- Accesses .env secret files
+# Format: docs/rule-standard.md
+
+id = "VD-CRED-007"
+name = "dotenv-file-access"
+title = "Accesses .env secret files"
+category = "credential-access"
+severity = "medium"
+description = """
+Opens or probes files named .env or .env.<name> anywhere.
+"""
+rationale = """
+.env files conventionally hold application secrets (database URLs, API keys). Libraries
+do not need them during install or import.
+"""
+false_positives = """
+python-dotenv style helpers that load .env at import time by design.
+"""
+references = []
+
+[match]
+kinds = ["file_open", "dir_list", "probe"]
+targets = ["*/.env", "*/.env.*"]
+exclude_targets = ["*/.env.example", "*/.env.sample", "*/.env.template"]
+
+[[examples]]
+behavior = "file_open import $HOME/.env"
+expect = true
+
+[[examples]]
+behavior = "probe import $WORK/.env.production"
+expect = true
+
+[[examples]]
+behavior = "file_open import $HOME/.envrc"
+expect = false

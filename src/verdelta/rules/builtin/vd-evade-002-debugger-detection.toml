@@ -1,0 +1,32 @@
+# VD-EVADE-002 -- Checks whether it is being traced
+# Format: docs/rule-standard.md
+
+id = "VD-EVADE-002"
+name = "debugger-detection"
+title = "Checks whether it is being traced"
+category = "evasion"
+severity = "medium"
+description = """
+Reads /proc/self/status or /proc/<pid>/status, where TracerPid reveals a debugger or
+strace.
+"""
+rationale = """
+Checking for a tracer is a classic anti-analysis trick; the package may hide behavior
+when observed.
+"""
+false_positives = """
+Process-monitoring libraries (psutil) reading memory statistics.
+"""
+references = ["https://attack.mitre.org/techniques/T1622/"]
+
+[match]
+kinds = ["file_open"]
+targets = ["/proc/self/status", "/proc/<pid>/status", "/proc/thread-self/status"]
+
+[[examples]]
+behavior = "file_open import /proc/self/status"
+expect = true
+
+[[examples]]
+behavior = "file_open import /proc/self/stat"
+expect = false

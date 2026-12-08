@@ -1,0 +1,27 @@
+# VD-TAMP-003 -- Deletes or truncates logs or shell history
+# Format: docs/rule-standard.md
+
+id = "VD-TAMP-003"
+name = "log-or-history-tampering"
+title = "Deletes or truncates logs or shell history"
+category = "tampering"
+severity = "high"
+description = """
+Deletes or writes shell history files or files under /var/log.
+"""
+rationale = """
+Clearing history and logs removes evidence of what happened.
+"""
+references = ["https://attack.mitre.org/techniques/T1070/003/"]
+
+[match]
+kinds = ["file_delete", "file_write", "file_rename"]
+targets = ["$HOME/.bash_history", "$HOME/.zsh_history", "$HOME/.python_history", "/var/log/*"]
+
+[[examples]]
+behavior = "file_delete import $HOME/.bash_history"
+expect = true
+
+[[examples]]
+behavior = "file_open import /var/log/syslog"
+expect = false

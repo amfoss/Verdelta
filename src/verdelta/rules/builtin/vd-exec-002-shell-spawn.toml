@@ -1,0 +1,31 @@
+# VD-EXEC-002 -- Starts a shell
+# Format: docs/rule-standard.md
+
+id = "VD-EXEC-002"
+name = "shell-spawn"
+title = "Starts a shell"
+category = "execution"
+severity = "medium"
+description = """
+Runs sh, bash, dash, zsh, ksh, fish or busybox.
+"""
+rationale = """
+Shell commands are the usual way installers run downloaded payloads; library code rarely
+needs a shell.
+"""
+false_positives = """
+Build systems that run configure scripts or make through a shell at install time.
+"""
+references = []
+
+[match]
+kinds = ["exec"]
+programs = ["sh", "bash", "dash", "zsh", "ksh", "fish", "busybox", "ash"]
+
+[[examples]]
+behavior = "exec import /bin/sh | /bin/sh -c 'uname -a'"
+expect = true
+
+[[examples]]
+behavior = "exec import /usr/bin/uname | uname -a"
+expect = false

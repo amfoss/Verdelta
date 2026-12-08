@@ -1,0 +1,31 @@
+# VD-CRED-006 -- Reads a process environment from /proc
+# Format: docs/rule-standard.md
+
+id = "VD-CRED-006"
+name = "process-environment-read"
+title = "Reads a process environment from /proc"
+category = "credential-access"
+severity = "high"
+description = """
+Opens /proc/<pid>/environ or /proc/self/environ.
+"""
+rationale = """
+Environment variables commonly hold API keys and CI secrets; reading them through /proc
+is a known way to dump them all at once.
+"""
+false_positives = """
+Process-inspection tools (psutil) when explicitly asked to inspect environments.
+"""
+references = ["https://attack.mitre.org/techniques/T1552/007/"]
+
+[match]
+kinds = ["file_open"]
+targets = ["/proc/<pid>/environ", "/proc/self/environ", "/proc/thread-self/environ", "/proc/1/environ"]
+
+[[examples]]
+behavior = "file_open import /proc/self/environ"
+expect = true
+
+[[examples]]
+behavior = "file_open import /proc/self/status"
+expect = false

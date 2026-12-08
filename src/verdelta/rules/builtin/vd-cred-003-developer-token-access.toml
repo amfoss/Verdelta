@@ -1,0 +1,33 @@
+# VD-CRED-003 -- Accesses package-registry or developer tokens
+# Format: docs/rule-standard.md
+
+id = "VD-CRED-003"
+name = "developer-token-access"
+title = "Accesses package-registry or developer tokens"
+category = "credential-access"
+severity = "high"
+description = """
+Opens or probes files holding PyPI, npm, git, GitHub CLI, Cargo, RubyGems, Terraform or
+Vault tokens.
+"""
+rationale = """
+Registry and git tokens let an attacker publish poisoned releases under the victim's
+name, spreading the attack further down the supply chain.
+"""
+references = ["https://attack.mitre.org/techniques/T1552/001/"]
+
+[match]
+kinds = ["file_open", "dir_list", "probe"]
+targets = ["$HOME/.pypirc", "$HOME/.npmrc", "$HOME/.netrc", "$HOME/.git-credentials", "$HOME/.config/gh/*", "$HOME/.cargo/credentials*", "$HOME/.gem/credentials", "$HOME/.config/hub", "$HOME/.yarnrc*", "$HOME/.composer/auth.json", "$HOME/.terraform.d/credentials*", "$HOME/.vault-token"]
+
+[[examples]]
+behavior = "file_open import $HOME/.pypirc"
+expect = true
+
+[[examples]]
+behavior = "file_open install $HOME/.config/gh/hosts.yml"
+expect = true
+
+[[examples]]
+behavior = "file_open import $HOME/.npmignore"
+expect = false

@@ -1,0 +1,28 @@
+# VD-EXEC-008 -- Launches a privilege-escalation tool
+# Format: docs/rule-standard.md
+
+id = "VD-EXEC-008"
+name = "privilege-tool-launch"
+title = "Launches a privilege-escalation tool"
+category = "execution"
+severity = "high"
+description = """
+Runs sudo, su, pkexec, doas, setcap, chown or chattr.
+"""
+rationale = """
+A package trying to gain or change privileges is attempting to reach beyond the user's
+account.
+"""
+references = ["https://attack.mitre.org/techniques/T1548/"]
+
+[match]
+kinds = ["exec"]
+programs = ["sudo", "su", "pkexec", "doas", "setcap", "chattr", "chown", "passwd", "usermod", "useradd"]
+
+[[examples]]
+behavior = "exec install /usr/bin/sudo | sudo -n true"
+expect = true
+
+[[examples]]
+behavior = "exec install /usr/bin/sum | sum x"
+expect = false

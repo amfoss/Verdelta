@@ -1,0 +1,30 @@
+# VD-NET-002 -- Connects to an uncommon port
+# Format: docs/rule-standard.md
+
+id = "VD-NET-002"
+name = "uncommon-port-connection"
+title = "Connects to an uncommon port"
+category = "network"
+severity = "high"
+description = """
+Calls connect() to a non-loopback address on a port other than 53, 80 or 443.
+"""
+rationale = """
+Command-and-control servers and raw exfiltration channels often use non-web ports;
+legitimate libraries rarely do so at import.
+"""
+references = []
+
+[match]
+kinds = ["connect"]
+only_ip = true
+exclude_cidrs = ["127.0.0.0/8", "::1/128"]
+exclude_ports = [53, 80, 443]
+
+[[examples]]
+behavior = "connect import 203.0.113.7:4444"
+expect = true
+
+[[examples]]
+behavior = "connect import 203.0.113.7:443"
+expect = false

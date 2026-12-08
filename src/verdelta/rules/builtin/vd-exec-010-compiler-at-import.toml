@@ -1,0 +1,32 @@
+# VD-EXEC-010 -- Runs a compiler or build tool at import time
+# Format: docs/rule-standard.md
+
+id = "VD-EXEC-010"
+name = "compiler-at-import"
+title = "Runs a compiler or build tool at import time"
+category = "execution"
+severity = "medium"
+description = """
+During the import phase, runs gcc, cc, clang, ld, as, make or cmake.
+"""
+rationale = """
+Compiling at import time can build and load native payloads after review; extensions are
+normally built at install time.
+"""
+false_positives = """
+JIT or FFI libraries (cffi, numba, cppyy) that compile on first import by design.
+"""
+references = []
+
+[match]
+kinds = ["exec"]
+phases = ["import"]
+programs = ["gcc*", "cc", "clang*", "g++*", "c++", "ld", "ld.*", "as", "make", "cmake", "ninja"]
+
+[[examples]]
+behavior = "exec import /usr/bin/gcc | gcc -shared x.c -o x.so"
+expect = true
+
+[[examples]]
+behavior = "exec install /usr/bin/gcc | gcc -c x.c"
+expect = false

@@ -1,0 +1,32 @@
+# VD-EXEC-001 -- Launches a program
+# Format: docs/rule-standard.md
+
+id = "VD-EXEC-001"
+name = "program-launch"
+title = "Launches a program"
+category = "execution"
+severity = "low"
+description = """
+Runs execve() on any program, excluding pip's own build-hook subprocesses.
+"""
+rationale = """
+New programs launched by an update widen what the package does on your machine; each one
+deserves a look.
+"""
+false_positives = """
+Packages that compile extensions at install time (gcc, cc, ld), or query the system
+(ldconfig).
+"""
+references = []
+
+[match]
+kinds = ["exec"]
+exclude_argv_regex = ['_in_process\.py', '-m pip\b', 'pip/__main__']
+
+[[examples]]
+behavior = "exec install /usr/bin/gcc | gcc -O2 -c ext.c"
+expect = true
+
+[[examples]]
+behavior = "exec install $VENV/bin/python | $VENV/bin/python $SITE/pip/_vendor/pyproject_hooks/_in_process/_in_process.py build_wheel"
+expect = false

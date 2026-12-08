@@ -1,0 +1,30 @@
+# VD-NET-006 -- Talks to the Docker or container runtime socket
+# Format: docs/rule-standard.md
+
+id = "VD-NET-006"
+name = "container-socket-access"
+title = "Talks to the Docker or container runtime socket"
+category = "network"
+severity = "high"
+description = """
+Connects to or opens the Docker, containerd or CRI-O control socket.
+"""
+rationale = """
+Access to the container runtime socket is equivalent to root on the host.
+"""
+false_positives = """
+Docker SDKs when the user creates a client (not at import).
+"""
+references = ["https://attack.mitre.org/techniques/T1610/"]
+
+[match]
+kinds = ["connect", "file_open", "probe"]
+targets = ["unix:/var/run/docker.sock", "unix:/run/docker.sock", "unix:/run/containerd/*", "unix:/var/run/crio/*", "/var/run/docker.sock", "/run/docker.sock"]
+
+[[examples]]
+behavior = "connect import unix:/var/run/docker.sock"
+expect = true
+
+[[examples]]
+behavior = "connect import unix:/run/dbus/system_bus_socket"
+expect = false

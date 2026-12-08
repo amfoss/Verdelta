@@ -1,0 +1,35 @@
+# VD-EVADE-001 -- Probes for virtual-machine or container markers
+# Format: docs/rule-standard.md
+
+id = "VD-EVADE-001"
+name = "sandbox-detection"
+title = "Probes for virtual-machine or container markers"
+category = "evasion"
+severity = "medium"
+description = """
+Reads DMI/hypervisor identifiers, cgroup files of PID 1, or container marker files.
+"""
+rationale = """
+Malware checks whether it runs in an analysis sandbox and stays dormant if so; this
+probe is a sign the package behaves conditionally.
+"""
+false_positives = """
+Libraries that detect containers to size thread pools.
+"""
+references = ["https://attack.mitre.org/techniques/T1497/001/"]
+
+[match]
+kinds = ["file_open", "dir_list", "probe"]
+targets = ["/sys/class/dmi/id/*", "/sys/devices/virtual/dmi/id/*", "/sys/hypervisor*", "/proc/1/cgroup", "/proc/1/sched", "/.dockerenv", "/run/.containerenv", "/proc/scsi/scsi", "/proc/vz", "/proc/xen*"]
+
+[[examples]]
+behavior = "file_open import /sys/class/dmi/id/product_name"
+expect = true
+
+[[examples]]
+behavior = "probe import /.dockerenv"
+expect = true
+
+[[examples]]
+behavior = "file_open import /sys/fs/cgroup/cpu.max"
+expect = false

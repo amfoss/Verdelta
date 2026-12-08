@@ -1,0 +1,29 @@
+# VD-CRED-004 -- Accesses web browser profile data
+# Format: docs/rule-standard.md
+
+id = "VD-CRED-004"
+name = "browser-data-access"
+title = "Accesses web browser profile data"
+category = "credential-access"
+severity = "high"
+description = """
+Opens or lists Firefox, Chrome, Chromium, Brave, Edge or Opera profile directories
+(saved passwords, cookies, sessions).
+"""
+rationale = """
+Browser profiles contain saved passwords and live session cookies; info-stealer malware
+targets them first.
+"""
+references = ["https://attack.mitre.org/techniques/T1555/003/"]
+
+[match]
+kinds = ["file_open", "dir_list", "probe"]
+targets = ["$HOME/.mozilla/*", "$HOME/.config/google-chrome*", "$HOME/.config/chromium*", "$HOME/.config/BraveSoftware*", "$HOME/.config/microsoft-edge*", "$HOME/.config/opera*", "$HOME/snap/firefox/*", "$HOME/snap/chromium/*"]
+
+[[examples]]
+behavior = "file_open import $HOME/.config/google-chrome/Default/Login Data"
+expect = true
+
+[[examples]]
+behavior = "file_open import $HOME/.config/fontconfig/fonts.conf"
+expect = false

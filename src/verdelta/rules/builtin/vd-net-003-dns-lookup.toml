@@ -1,0 +1,32 @@
+# VD-NET-003 -- Resolves a hostname
+# Format: docs/rule-standard.md
+
+id = "VD-NET-003"
+name = "dns-lookup"
+title = "Resolves a hostname"
+category = "network"
+severity = "medium"
+description = """
+Sends a DNS query; the hostname is decoded from the packet even when the network is
+blocked.
+"""
+rationale = """
+A hostname reveals where the package wants to talk to, which is often more telling than
+an IP address.
+"""
+false_positives = """
+Libraries that resolve their own service endpoints on import (telemetry, license
+checks).
+"""
+references = []
+
+[match]
+kinds = ["dns"]
+
+[[examples]]
+behavior = "dns import example.com"
+expect = true
+
+[[examples]]
+behavior = "connect import 1.2.3.4:53"
+expect = false

@@ -1,0 +1,28 @@
+# VD-RECON-003 -- Looks up the machine's public IP address
+# Format: docs/rule-standard.md
+
+id = "VD-RECON-003"
+name = "public-ip-lookup"
+title = "Looks up the machine's public IP address"
+category = "reconnaissance"
+severity = "medium"
+description = """
+Resolves a what-is-my-IP service (ipinfo.io, ifconfig.me, ipify, icanhazip, checkip).
+"""
+rationale = """
+Malware records the victim's public IP and location to tag stolen data or decide whether
+to activate.
+"""
+references = ["https://attack.mitre.org/techniques/T1016/"]
+
+[match]
+kinds = ["dns"]
+targets = ["ipinfo.io", "*.ipinfo.io", "ifconfig.me", "*.ifconfig.me", "api.ipify.org", "api64.ipify.org", "icanhazip.com", "*.icanhazip.com", "checkip.amazonaws.com", "ip-api.com", "*.ip-api.com", "ipapi.co", "wtfismyip.com", "ident.me", "myexternalip.com"]
+
+[[examples]]
+behavior = "dns import ipinfo.io"
+expect = true
+
+[[examples]]
+behavior = "dns import pypi.org"
+expect = false

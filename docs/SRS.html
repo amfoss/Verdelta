@@ -1,0 +1,641 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Software Requirements Specification</title><style>
+body{font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#111}
+h1{font-size:1.9rem;border-bottom:2px solid #222;padding-bottom:.3rem}
+h2{margin-top:2rem;border-bottom:1px solid #bbb;padding-bottom:.2rem}
+h3{margin-top:1.4rem}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem}
+th,td{border:1px solid #999;padding:.4rem .5rem;vertical-align:top;text-align:left}
+th{background:#eee}
+code{background:#f3f3f3;padding:0 .2rem}
+a{color:#0645ad;word-break:break-all}
+@media print{body{max-width:none;margin:0}h2{page-break-after:avoid}tr{page-break-inside:avoid}}
+</style></head><body><h1>Software Requirements Specification</h1>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Project</strong></td>
+<td>PyPI Behavior Diff (working title, rename before submission)</td>
+</tr>
+<tr>
+<td><strong>Program</strong></td>
+<td>amFOSS Anveshan 2.0</td>
+</tr>
+<tr>
+<td><strong>Domain</strong></td>
+<td>Systems</td>
+</tr>
+<tr>
+<td><strong>Version</strong></td>
+<td>0.1 draft</td>
+</tr>
+<tr>
+<td><strong>Date</strong></td>
+<td>2026-10-25</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>[your name]</td>
+</tr>
+<tr>
+<td><strong>Mentor</strong></td>
+<td>[mentor name]</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>2026-10-25</td>
+<td>First draft for mentor review</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>1. Introduction</h2>
+<h3>1.1 Purpose</h3>
+<p>This document specifies what the tool must do, who it is for, and what is in and out of scope for the two-month development period. It is the reference for design, testing, and the weekly roadmap.</p>
+<h3>1.2 Intended audience</h3>
+<p>The mentors reviewing the project, the developer, and any future contributor to the repository.</p>
+<h3>1.3 Product scope</h3>
+<p>A command line tool for Linux that compares the runtime behavior of two versions of a package from the Python Package Index, PyPI. It installs and imports each version in an isolated analysis environment, records what each does, and reports what changed, which dependency caused each change, and the evidence for each finding.</p>
+<p>The tool reports observed behavior. It does not claim to prove a package is safe or malicious.</p>
+<h3>1.4 Definitions</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PyPI</td>
+<td>The public repository of Python packages</td>
+</tr>
+<tr>
+<td>Package version</td>
+<td>One released version of a package, such as 1.1</td>
+</tr>
+<tr>
+<td>Source archive</td>
+<td>A package distributed as source. Building or installing it can run the package's own setup code</td>
+</tr>
+<tr>
+<td>Wheel</td>
+<td>A prebuilt package file. Installing it does not run setup code, but importing it runs its module code</td>
+</tr>
+<tr>
+<td>Dependency, transitive dependency</td>
+<td>A package another package needs, directly or through other packages</td>
+</tr>
+<tr>
+<td>Sandbox, analysis environment</td>
+<td>A disposable Linux virtual machine used to run untrusted code</td>
+</tr>
+<tr>
+<td>System call</td>
+<td>A request a program makes to the operating system, such as opening a file</td>
+</tr>
+<tr>
+<td>strace</td>
+<td>A Linux tool that records system calls</td>
+</tr>
+<tr>
+<td>Trace</td>
+<td>The recorded list of system calls from one run</td>
+</tr>
+<tr>
+<td>Event</td>
+<td>One meaningful action extracted from a trace: a file operation, a network connection attempt, or a launched program</td>
+</tr>
+<tr>
+<td>Normalization</td>
+<td>Removing run-specific details, such as process numbers and temporary names, so runs can be compared</td>
+</tr>
+<tr>
+<td>False alarm</td>
+<td>A harmless update flagged as suspicious</td>
+</tr>
+<tr>
+<td>Behavioural evidence</td>
+<td>The observed events that support a finding, shown with their source</td>
+</tr>
+</tbody>
+</table>
+<h3>1.5 References</h3>
+<p>See section 9.</p>
+<hr />
+<h2>2. Overall description</h2>
+<h3>2.1 Problem statement</h3>
+<p>Software depends on packages written by other people. Some packages run code when they are installed or imported. Attackers exploit this by publishing harmful packages or by adding harmful code to a new version of a trusted package. Such code can steal credentials the moment it runs.</p>
+<p>Static checks on code and metadata cannot see behavior that only appears at run time. Existing run-time tools that I reviewed judge one install at a time, and their documentation describes limited signals. A developer who wants to know whether an update behaves differently from the previous release has no simple way to find out.</p>
+<h3>2.2 Existing solutions reviewed</h3>
+<table>
+<thead>
+<tr>
+<th>Tool or work</th>
+<th>What its sources say it does</th>
+<th>Relevance to this project</th>
+<th>Evidence status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PipCanary</td>
+<td>Installs packages in a bubblewrap sandbox, watches file access with strace, flags reads of sensitive locations, names the package, flags very recent uploads</td>
+<td>Documentation describes file access only and one install at a time. I found no version comparison</td>
+<td>Documentation read. Hands-on test pending, see section 8</td>
+</tr>
+<tr>
+<td>GuardDog</td>
+<td>Rule-based scanning of code and metadata for PyPI and npm. Its authors call matches weak signals. Version 3.0 added a risk engine</td>
+<td>Static, not a run-time trace</td>
+<td>Release notes read</td>
+</tr>
+<tr>
+<td>OpenSSF Package Analysis</td>
+<td>Runs packages in a sandbox and records files, hosts, and commands. Its announcement says it tracks behavior changes over time</td>
+<td>Closest existing work. Details of its version comparison not verified</td>
+<td>Announcement read</td>
+</tr>
+<tr>
+<td>Froh, Gobbi, Kinder 2023</td>
+<td>Compares static analysis results across package versions on npm</td>
+<td>Shows version comparison works in static form</td>
+<td>Paper read</td>
+</tr>
+<tr>
+<td>RogueOne, ICSE 2024</td>
+<td>Compares data flow between package versions</td>
+<td>Static and data-flow, not system call traces</td>
+<td>Abstract read</td>
+</tr>
+<tr>
+<td>OSCAR, DySec, eDySec</td>
+<td>Sandboxed dynamic analysis of npm and PyPI packages. OSCAR reports high false alarm rates on benign but suspicious-looking packages before its fixes</td>
+<td>Evidence that false alarms are a core difficulty</td>
+<td>Summaries read</td>
+</tr>
+<tr>
+<td>PyFEX</td>
+<td>Reports that evasive packages degrade a sandbox to static checking</td>
+<td>Evidence that evasion is a core limit</td>
+<td>Summary read</td>
+</tr>
+<tr>
+<td>Bumblebee</td>
+<td>Read-only scanner for compromised packages on developer machines, reading lockfiles</td>
+<td>Different job: known-bad detection, no execution</td>
+<td>Coverage read</td>
+</tr>
+</tbody>
+</table>
+<p>I am not claiming a new idea. The topic is well studied.</p>
+<h3>2.3 Proposed solution</h3>
+<p>A tool that:
+1. Obtains a package and its dependencies for two versions.
+2. Installs and imports each version in an isolated environment, repeatedly, under system call tracing.
+3. Extracts file, network, and program-launch events and normalizes them.
+4. Compares the two versions and groups the differences into meaningful changes.
+5. Attributes each change to the package responsible where it can be determined, and shows the dependency chain.
+6. Reports each finding with its behavioural evidence, separating observations from risk assessment.</p>
+<h3>2.4 What is different</h3>
+<p>The defining feature is comparison of two versions using file, network, and program-launch events, with dependency attribution and evidence for each warning. The tools reviewed document judging a single install and, for PipCanary, file access only. This is an improvement over those tools, not a claim that nothing similar exists. Section 8 records the hands-on check that must confirm the gap.</p>
+<h3>2.5 Target users and use cases</h3>
+<p><strong>Primary users:</strong> Python developers who update dependencies and want to check an update before adopting it.</p>
+<p><strong>Secondary users:</strong> Students and security-minded maintainers investigating a package that another tool flagged.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Use case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UC-1</td>
+<td>A developer runs the tool on a package with its current and new version before upgrading, and reads what changed</td>
+</tr>
+<tr>
+<td>UC-2</td>
+<td>A user investigates an alert from another scanner by seeing exactly what the suspect version does differently</td>
+</tr>
+<tr>
+<td>UC-3</td>
+<td>A student evaluates a labeled sample set and measures how well the tool detects harmful updates</td>
+</tr>
+</tbody>
+</table>
+<h3>2.6 Operating environment</h3>
+<ul>
+<li>Ubuntu Linux 24.04 LTS, ARM64 or x86_64, running inside a virtual machine</li>
+<li>Python 3.12</li>
+<li>strace and pip available in the environment</li>
+<li>Network access to PyPI for obtaining packages</li>
+</ul>
+<h3>2.7 Assumptions and dependencies</h3>
+<ul>
+<li>A, the user has a disposable Linux virtual machine with a clean snapshot.</li>
+<li>B, PyPI and its public metadata interface remain available.</li>
+<li>C, strace works inside the virtual machine.</li>
+<li>D, public labeled datasets of harmful packages can be obtained and used. To be confirmed, section 10.</li>
+<li>E, some harmful samples may expect other processor types. Compatibility will be checked.</li>
+</ul>
+<h3>2.8 Constraints</h3>
+<ul>
+<li>Two months, one developer.</li>
+<li>No new machine learning model.</li>
+<li>PyPI only, Linux only.</li>
+<li>No special hardware.</li>
+</ul>
+<hr />
+<h2>3. Functional requirements</h2>
+<h3>3.1 Overview of the processing pipeline</h3>
+<p>Input, then isolated environment preparation, then traced install and import for each version, then event extraction, then normalization, then comparison and grouping, then attribution, then report.</p>
+<h3>3.2 Requirements</h3>
+<p>Priority: <strong>M</strong> must, <strong>S</strong> should, <strong>C</strong> could.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Pri</th>
+<th>Acceptance criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-01</td>
+<td>The tool shall accept a package name, an old version, and a new version</td>
+<td>M</td>
+<td>Valid input starts an analysis</td>
+</tr>
+<tr>
+<td>FR-02</td>
+<td>The tool shall verify that the package and both versions exist before running</td>
+<td>M</td>
+<td>A missing version causes a non-zero exit and a message naming it</td>
+</tr>
+<tr>
+<td>FR-03</td>
+<td>The tool shall obtain package files before tracing begins, so that network attempts by package code can be told apart from the installer's own downloads</td>
+<td>M</td>
+<td>In a test package that attempts a connection, the attempt appears in the trace and the installer's downloads do not</td>
+</tr>
+<tr>
+<td>FR-04</td>
+<td>Where resolving dependencies requires running package build code, the tool shall run that code only inside the analysis environment</td>
+<td>M</td>
+<td>Verified by running a package with a build step and observing execution only in the virtual machine</td>
+</tr>
+<tr>
+<td>FR-05</td>
+<td>The tool shall run each version from a clean state, using a fresh virtual environment and cleared caches</td>
+<td>M</td>
+<td>Two consecutive runs do not share installed files</td>
+</tr>
+<tr>
+<td>FR-06</td>
+<td>The tool shall record file operations, network connection attempts, and program launches with timestamps and process identifiers using strace</td>
+<td>M</td>
+<td>A test program that performs one of each produces three matching events</td>
+</tr>
+<tr>
+<td>FR-07</td>
+<td>The tool shall record install-time and import-time activity separately</td>
+<td>M</td>
+<td>Each event carries a phase label</td>
+</tr>
+<tr>
+<td>FR-08</td>
+<td>The tool shall import the package's top-level modules to exercise import-time behavior, and report modules that fail to import without stopping</td>
+<td>M</td>
+<td>A broken module is reported and the run completes</td>
+</tr>
+<tr>
+<td>FR-09</td>
+<td>The tool shall run each version several times, three by default, and mark events as stable or unstable</td>
+<td>M</td>
+<td>An event appearing in all runs is stable, otherwise unstable</td>
+</tr>
+<tr>
+<td>FR-10</td>
+<td>The tool shall stop a run that exceeds a time limit, five minutes by default, and record that it timed out</td>
+<td>M</td>
+<td>A package that sleeps forever is terminated and reported</td>
+</tr>
+<tr>
+<td>FR-11</td>
+<td>The tool shall normalize events by removing process numbers, temporary directory names, and other run-specific values</td>
+<td>M</td>
+<td>Two runs of the same benign package yield matching normalized events apart from listed exceptions</td>
+</tr>
+<tr>
+<td>FR-12</td>
+<td>The tool shall compute events added, removed, and unchanged between the two versions</td>
+<td>M</td>
+<td>A test pair with one added network attempt reports exactly that addition</td>
+</tr>
+<tr>
+<td>FR-13</td>
+<td>The tool shall group related events into changes, for example by directory, destination, or launched program</td>
+<td>M</td>
+<td>A package writing fifty files in one directory yields one change, not fifty</td>
+</tr>
+<tr>
+<td>FR-14</td>
+<td>The tool shall attribute each event to the package responsible where determinable, from file paths and process ancestry</td>
+<td>M</td>
+<td>Events under a dependency's install path name that dependency. Others are labeled unattributed</td>
+</tr>
+<tr>
+<td>FR-15</td>
+<td>The tool shall show the dependency chain from the requested package to the package responsible for each change</td>
+<td>S</td>
+<td>A change caused by a transitive dependency shows the chain</td>
+</tr>
+<tr>
+<td>FR-16</td>
+<td>The tool shall assign each change a category using fixed, explainable rules: credential file access, new network destination, new program launch, write outside the install location, persistence location</td>
+<td>M</td>
+<td>Each category has a documented rule and a test</td>
+</tr>
+<tr>
+<td>FR-17</td>
+<td>For every change the tool shall show the raw events, their phase, which version produced them, the attribution, and a short reason the category matters</td>
+<td>M</td>
+<td>Each reported change contains all five items</td>
+</tr>
+<tr>
+<td>FR-18</td>
+<td>The tool shall label each statement as observed or assessed, and shall not present an assessment as a fact</td>
+<td>M</td>
+<td>Report output marks every statement</td>
+</tr>
+<tr>
+<td>FR-19</td>
+<td>The tool shall write a readable summary to the terminal and a machine-readable JSON file</td>
+<td>M</td>
+<td>Both outputs contain the same changes</td>
+</tr>
+<tr>
+<td>FR-20</td>
+<td>The tool shall record run metadata: tool version, operating system, Python version, package versions, and time</td>
+<td>S</td>
+<td>The JSON output includes this block</td>
+</tr>
+<tr>
+<td>FR-21</td>
+<td>The tool shall show static signals next to runtime changes: changed install scripts, new dependencies, new entry points</td>
+<td>S</td>
+<td>A test pair with a new dependency shows it in the report</td>
+</tr>
+<tr>
+<td>FR-22</td>
+<td>The tool shall offer an option to place decoy credential files in the environment to expose packages that search for secrets</td>
+<td>C</td>
+<td>A test package that reads a decoy file is flagged</td>
+</tr>
+<tr>
+<td>FR-23</td>
+<td>The tool shall analyze every dependency listed in a requirements file</td>
+<td>C</td>
+<td>A file with two packages produces two reports</td>
+</tr>
+</tbody>
+</table>
+<h3>3.3 Interface requirements</h3>
+<p><strong>Command line, proposed.</strong> One command with the package, two versions, optional run count, and optional output path. Final syntax to be confirmed in design.</p>
+<p><strong>Inputs:</strong> package name and versions. <strong>Outputs:</strong> terminal report, JSON file, and raw trace files in an output folder.</p>
+<p><strong>External interfaces:</strong>
+- PyPI's public metadata interface and file hosting.
+- pip, for obtaining and installing packages.
+- strace, for recording system calls.</p>
+<p><strong>Exit codes:</strong> zero for a completed analysis, a distinct non-zero code for input errors, and another for analysis failures. Findings do not change the exit code unless an option asks for it.</p>
+<hr />
+<h2>4. Non-functional requirements</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Category</th>
+<th>Requirement</th>
+<th>Pri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-01</td>
+<td>Safety</td>
+<td>Untrusted package code shall run only in the designated analysis environment. The tool shall refuse otherwise unless the user passes an explicit override</td>
+<td>M</td>
+</tr>
+<tr>
+<td>NFR-02</td>
+<td>Safety</td>
+<td>The network shall be disabled or blocked while package code runs under trace</td>
+<td>M</td>
+</tr>
+<tr>
+<td>NFR-03</td>
+<td>Safety</td>
+<td>No host credentials or personal files shall be present in the analysis environment</td>
+<td>M</td>
+</tr>
+<tr>
+<td>NFR-04</td>
+<td>Repeatability</td>
+<td>Normalized results for a benign test package shall agree across repeated runs for at least a proposed 95 percent of events. The target will be confirmed after the first experiments</td>
+<td>S</td>
+</tr>
+<tr>
+<td>NFR-05</td>
+<td>Performance</td>
+<td>Analysis of a package with up to ten dependencies shall finish within a proposed ten minutes on a virtual machine with four cores and 6 GB of memory</td>
+<td>S</td>
+</tr>
+<tr>
+<td>NFR-06</td>
+<td>Usability</td>
+<td>A new user shall be able to run an analysis after following the README setup, with errors that say what to fix</td>
+<td>M</td>
+</tr>
+<tr>
+<td>NFR-07</td>
+<td>Portability</td>
+<td>The tool shall run on Ubuntu 24.04 on ARM64 and x86_64</td>
+<td>S</td>
+</tr>
+<tr>
+<td>NFR-08</td>
+<td>Maintainability</td>
+<td>Parsing, normalization, and comparison shall have automated tests. Linting shall run on every pull request</td>
+<td>M</td>
+</tr>
+<tr>
+<td>NFR-09</td>
+<td>Transparency</td>
+<td>Documentation shall list known limits: sandbox evasion, delayed or conditional behavior, behavior beyond install and import</td>
+<td>M</td>
+</tr>
+<tr>
+<td>NFR-10</td>
+<td>Process</td>
+<td>Work shall follow the club's GitHub practices: an issue first, branches, pull requests, Conventional Commits</td>
+<td>M</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>5. Evaluation requirements and success criteria</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Pri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EV-01</td>
+<td>The project shall include a script that runs the tool over a labeled set of harmful versions and ordinary updates and reports how many harmful updates were detected and how many ordinary updates were wrongly flagged</td>
+<td>M</td>
+</tr>
+<tr>
+<td>EV-02</td>
+<td>The project shall compare against a baseline that judges each version alone with the same categories</td>
+<td>M</td>
+</tr>
+<tr>
+<td>EV-03</td>
+<td>The sample set shall contain at least a proposed 20 harmful updates and 100 ordinary updates. Counts to be adjusted to the datasets available</td>
+<td>S</td>
+</tr>
+<tr>
+<td>EV-04</td>
+<td>The report shall document failure cases and explain them</td>
+<td>M</td>
+</tr>
+<tr>
+<td>EV-05</td>
+<td>Label quality shall be spot checked and the method recorded</td>
+<td>S</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Success after two months:</strong>
+- The tool runs end to end on the sample set.
+- Results, including false alarm rate and misses, are reported honestly.
+- A reader can reproduce the analysis from the documentation.
+- A negative or modest result still counts, if it is measured carefully.</p>
+<hr />
+<h2>6. Out of scope</h2>
+<ul>
+<li>Other package ecosystems such as npm</li>
+<li>Running or tracing on Windows or macOS</li>
+<li>A graphical or web interface</li>
+<li>A machine learning detection model</li>
+<li>Real-time monitoring or automatic blocking of installs</li>
+<li>eBPF tracing and kernel-level work</li>
+<li>Full static code analysis</li>
+<li>Known vulnerability scanning</li>
+<li>Hosting the tool as a service</li>
+</ul>
+<hr />
+<h2>7. Risks and mitigations</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Malware detects the sandbox and hides</td>
+<td>Misses harmful updates</td>
+<td>Document the limit. Evaluate on samples. Optionally use decoy credentials</td>
+</tr>
+<tr>
+<td>Legitimate updates change behavior</td>
+<td>False alarms</td>
+<td>Category rules, stable versus unstable events, measurement against ordinary updates</td>
+</tr>
+<tr>
+<td>Network and program events are hard to match to a package</td>
+<td>Weak attribution</td>
+<td>Mark events unattributed, measure the attribution rate, prioritize file attribution</td>
+</tr>
+<tr>
+<td>Dataset labels are wrong or unavailable</td>
+<td>Weak evaluation</td>
+<td>Spot check labels, confirm availability early, adapt sample size</td>
+</tr>
+<tr>
+<td>Samples expect other processor types</td>
+<td>Samples fail to run</td>
+<td>Check compatibility early, allow an x86_64 virtual machine</td>
+</tr>
+<tr>
+<td>Virtual machine setup takes long</td>
+<td>Schedule slip</td>
+<td>Start the image download first, use a slim image</td>
+</tr>
+<tr>
+<td>A prior tool already covers the main feature</td>
+<td>Weak difference</td>
+<td>Hands-on test in week one, and a backup problem agreed with the mentor</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>8. Priorities, verification status, and release plan</h2>
+<p><strong>Release plan, not the weekly roadmap.</strong>
+- <strong>Core, must have:</strong> requirements marked M, delivering a working end-to-end comparison and evaluation.
+- <strong>Next, should have:</strong> requirements marked S.
+- <strong>Stretch, could have:</strong> requirements marked C.</p>
+<p><strong>Verification status.</strong> The following were taken from documentation, papers, and write-ups, not from running the tools:
+- PipCanary's monitored signals and lack of version comparison. To be confirmed by running it in the virtual machine and recording what it reports.
+- OpenSSF Package Analysis behavior over time. Details not verified.
+- Availability and licensing of the labeled datasets.</p>
+<p>If the PipCanary test shows the defining feature already exists, this document will be revised and the mentor informed before development starts.</p>
+<hr />
+<h2>9. References</h2>
+<ul>
+<li>Anveshan 2.0 guidelines, amFOSS.</li>
+<li>PipCanary documentation: https://pipcanary.readthedocs.io/en/stable/how_it_works.html</li>
+<li>GuardDog 3.0 release notes: https://securitylabs.datadoghq.com/articles/guarddog-3-0-release/</li>
+<li>OpenSSF Package Analysis announcement: https://openssf.org/blog/2022/04/28/introducing-package-analysis-scanning-open-source-packages-for-malicious-behavior/</li>
+<li>Froh, Gobbi, Kinder, differential analysis with CodeQL: https://www.plai.ifi.lmu.de/publications/scored23-diff-codeql.pdf</li>
+<li>RogueOne: https://www.cs.columbia.edu/~junfeng/papers/rogueone/</li>
+<li>OSCAR: https://arxiv.org/pdf/2409.09356</li>
+<li>DySec: https://arxiv.org/abs/2503.00324v1</li>
+<li>eDySec: https://arxiv.org/pdf/2604.26219</li>
+<li>PyFEX: https://arxiv.org/pdf/2606.02196</li>
+<li>Pack-A-Mal: https://arxiv.org/pdf/2511.09957</li>
+<li>SRS reference guide: https://www.modernrequirements.com/blogs/requirements-specification/</li>
+</ul>
+<hr />
+<h2>10. Open questions for the mentor</h2>
+<ol>
+<li>Does a Systems tool of this kind fit the Systems domain?</li>
+<li>May I use public datasets of harmful packages, and are there handling rules?</li>
+<li>If the hands-on PipCanary test shows overlap, how should the scope change?</li>
+<li>Which sample counts are expected for the evaluation?</li>
+</ol></body></html>

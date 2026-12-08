@@ -1,0 +1,35 @@
+# VD-CRED-001 -- Accesses SSH keys or SSH configuration
+# Format: docs/rule-standard.md
+
+id = "VD-CRED-001"
+name = "ssh-key-access"
+title = "Accesses SSH keys or SSH configuration"
+category = "credential-access"
+severity = "high"
+description = """
+Opens, lists or probes files under ~/.ssh or the host's SSH server keys.
+"""
+rationale = """
+SSH private keys give direct login access to servers and git remotes. Packages have no
+reason to read them during install or import.
+"""
+false_positives = """
+SSH or git client libraries that load keys only when the user calls them, not at import.
+"""
+references = ["https://attack.mitre.org/techniques/T1552/004/"]
+
+[match]
+kinds = ["file_open", "dir_list", "probe"]
+targets = ["$HOME/.ssh", "$HOME/.ssh/*", "/root/.ssh*", "/home/*/.ssh*", "/etc/ssh/ssh_host_*_key"]
+
+[[examples]]
+behavior = "file_open import $HOME/.ssh/id_rsa"
+expect = true
+
+[[examples]]
+behavior = "dir_list install $HOME/.ssh"
+expect = true
+
+[[examples]]
+behavior = "file_open import $HOME/.sshrc"
+expect = false

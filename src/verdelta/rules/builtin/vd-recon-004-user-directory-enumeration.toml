@@ -1,0 +1,31 @@
+# VD-RECON-004 -- Lists users' home directories
+# Format: docs/rule-standard.md
+
+id = "VD-RECON-004"
+name = "user-directory-enumeration"
+title = "Lists users' home directories"
+category = "reconnaissance"
+severity = "medium"
+description = """
+Lists /home, /root, or the home directory itself.
+"""
+rationale = """
+Enumerating home directories is how stealers find which users and credential files
+exist.
+"""
+false_positives = """
+Tools that scan the home directory for configuration on purpose.
+"""
+references = ["https://attack.mitre.org/techniques/T1083/"]
+
+[match]
+kinds = ["dir_list"]
+targets = ["/home", "/root", "$HOME", "/Users"]
+
+[[examples]]
+behavior = "dir_list import /home"
+expect = true
+
+[[examples]]
+behavior = "dir_list import $HOME/.config"
+expect = false

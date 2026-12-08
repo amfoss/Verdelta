@@ -1,0 +1,122 @@
+# Ordinary updates of widely used packages, for measuring false alarms.
+# Verified 2026-12-06: all 32 releases exist on PyPI (JSON API) and none is yanked.
+# OSV (api.osv.dev) lists no malicious-package (MAL-) advisory for any of them.
+# Pairs marked "CVE advisories" have ordinary vulnerability advisories (GHSA/PYSEC);
+# those are bugs, not malicious code, so the "benign" label stands.
+# Still to do before reporting numbers: spot-check labels by reading source (EV-05).
+
+[dataset]
+name = "benign-starter"
+description = "Ordinary updates of widely used packages (false-alarm measurement)."
+
+[[pair]]
+name = "requests"
+old = "2.31.0"
+new = "2.32.3"
+label = "benign"
+source = "popular package, no malicious-package advisory on OSV as of 2026-12-06 (CVE advisories exist)"
+
+[[pair]]
+name = "idna"
+old = "3.6"
+new = "3.7"
+label = "benign"
+source = "popular package, no malicious-package advisory on OSV as of 2026-12-06 (CVE advisories exist)"
+
+[[pair]]
+name = "six"
+old = "1.16.0"
+new = "1.17.0"
+label = "benign"
+source = "popular package, no advisory on OSV as of 2026-12-06"
+
+[[pair]]
+name = "urllib3"
+old = "2.2.1"
+new = "2.2.2"
+label = "benign"
+source = "popular package, no malicious-package advisory on OSV as of 2026-12-06 (CVE advisories exist)"
+
+[[pair]]
+name = "certifi"
+old = "2024.2.2"
+new = "2024.6.2"
+label = "benign"
+source = "popular package, no malicious-package advisory on OSV as of 2026-12-06 (CVE advisories exist)"
+
+[[pair]]
+name = "packaging"
+old = "24.0"
+new = "24.1"
+label = "benign"
+source = "popular package, no advisory on OSV as of 2026-12-06"
+
+[[pair]]
+name = "charset-normalizer"
+old = "3.3.2"
+new = "3.4.0"
+label = "benign"
+source = "popular package, no advisory on OSV as of 2026-12-06"
+
+[[pair]]
+name = "attrs"
+old = "23.2.0"
+new = "24.2.0"
+label = "benign"
+source = "popular package, no advisory on OSV as of 2026-12-06"
+
+[[pair]]
+name = "PyYAML"
+old = "6.0.1"
+new = "6.0.2"
+label = "benign"
+source = "popular package, no advisory on OSV as of 2026-12-06"
+
+[[pair]]
+name = "click"
+old = "8.1.7"
+new = "8.1.8"
+label = "benign"
+source = "popular package, no advisory on OSV as of 2026-12-06"
+
+[[pair]]
+name = "python-dateutil"
+old = "2.8.2"
+new = "2.9.0.post0"
+label = "benign"
+source = "popular package, no advisory on OSV as of 2026-12-06"
+
+[[pair]]
+name = "tqdm"
+old = "4.66.4"
+new = "4.66.5"
+label = "benign"
+source = "popular package, no advisory on OSV as of 2026-12-06"
+
+[[pair]]
+name = "colorama"
+old = "0.4.5"
+new = "0.4.6"
+label = "benign"
+source = "popular package, no advisory on OSV as of 2026-12-06"
+
+[[pair]]
+name = "rich"
+old = "13.7.1"
+new = "13.8.0"
+label = "benign"
+source = "popular package, no advisory on OSV as of 2026-12-06"
+
+[[pair]]
+name = "jinja2"
+old = "3.1.3"
+new = "3.1.4"
+label = "benign"
+source = "popular package, no malicious-package advisory on OSV as of 2026-12-06 (CVE advisories exist)"
+
+[[pair]]
+name = "markupsafe"
+old = "2.1.5"
+new = "3.0.2"
+label = "benign"
+source = "popular package, no advisory on OSV as of 2026-12-06"

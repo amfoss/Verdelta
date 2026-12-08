@@ -1,0 +1,32 @@
+# VD-PERS-006 -- Modifies git configuration or hooks
+# Format: docs/rule-standard.md
+
+id = "VD-PERS-006"
+name = "git-config-tampering"
+title = "Modifies git configuration or hooks"
+category = "persistence"
+severity = "medium"
+description = """
+Writes the user's global git config or a repository's .git/hooks or .git/config.
+"""
+rationale = """
+Git hooks and config options (core.hooksPath, core.sshCommand) execute commands during
+ordinary git use.
+"""
+references = ["https://attack.mitre.org/techniques/T1546/"]
+
+[match]
+kinds = ["file_write", "file_rename", "file_delete", "dir_create", "file_chmod"]
+targets = ["$HOME/.gitconfig", "$HOME/.config/git/*", "*/.git/hooks/*", "*/.git/config"]
+
+[[examples]]
+behavior = "file_write import $HOME/.gitconfig"
+expect = true
+
+[[examples]]
+behavior = "file_write import $WORK/repo/.git/hooks/pre-commit"
+expect = true
+
+[[examples]]
+behavior = "file_open import $HOME/.gitconfig"
+expect = false

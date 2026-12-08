@@ -1,0 +1,32 @@
+# VD-PERS-003 -- Creates a systemd unit, init script or desktop autostart entry
+# Format: docs/rule-standard.md
+
+id = "VD-PERS-003"
+name = "autostart-entry"
+title = "Creates a systemd unit, init script or desktop autostart entry"
+category = "persistence"
+severity = "high"
+description = """
+Writes systemd unit files (system or user), init.d / rc.local scripts, or XDG autostart
+entries.
+"""
+rationale = """
+Services and autostart entries make attacker code start automatically at boot or login.
+"""
+references = ["https://attack.mitre.org/techniques/T1543/002/"]
+
+[match]
+kinds = ["file_write", "file_rename", "file_delete", "dir_create", "file_chmod"]
+targets = ["$HOME/.config/systemd/*", "$HOME/.local/share/systemd/*", "$HOME/.config/autostart*", "/etc/systemd/*", "/lib/systemd/*", "/usr/lib/systemd/*", "/etc/xdg/autostart/*", "/etc/init.d/*", "/etc/rc.local", "/etc/rc*.d/*"]
+
+[[examples]]
+behavior = "file_write import $HOME/.config/systemd/user/updater.service"
+expect = true
+
+[[examples]]
+behavior = "file_write import $HOME/.config/autostart/x.desktop"
+expect = true
+
+[[examples]]
+behavior = "file_write import $HOME/.config/app/settings.ini"
+expect = false

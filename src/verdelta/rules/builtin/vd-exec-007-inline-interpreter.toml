@@ -1,0 +1,33 @@
+# VD-EXEC-007 -- Runs an interpreter with inline code
+# Format: docs/rule-standard.md
+
+id = "VD-EXEC-007"
+name = "inline-interpreter"
+title = "Runs an interpreter with inline code"
+category = "execution"
+severity = "medium"
+description = """
+Runs python, perl, ruby, node, php or lua with code passed on the command line (-c /
+-e).
+"""
+rationale = """
+Inline code keeps the payload out of the package's files, so file-based review misses
+it.
+"""
+false_positives = """
+Build helpers that probe the interpreter with python -c (e.g. to read sysconfig).
+"""
+references = []
+
+[match]
+kinds = ["exec"]
+programs = ["python*", "perl*", "ruby*", "node", "nodejs", "php*", "lua*"]
+argv_regex = ['\s-[cCeE]\s', '\s-[cCeE]$']
+
+[[examples]]
+behavior = "exec import /usr/bin/perl | perl -e 'print 1'"
+expect = true
+
+[[examples]]
+behavior = "exec install $VENV/bin/python | python setup.py egg_info"
+expect = false
