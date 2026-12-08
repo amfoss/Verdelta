@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Project artifacts
+*.strace
+traces/
+samples/
+*.qcow2
+*.utm/
+
+# Committed test fixtures are real strace files
+!tests/fixtures/*.strace
+
+# verdelta output and demo build artifacts
+verdelta-out/
+examples/demo-packages/dist/
+report.json
+report.md
+examples/synthetic/dist/
+eval-results.json
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Downloaded archives
+*.zip
