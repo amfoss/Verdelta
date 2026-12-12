@@ -1,0 +1,31 @@
+# VD-CRED-010 -- Accesses keyrings, GnuPG or password stores
+# Format: docs/rule-standard.md
+
+id = "VD-CRED-010"
+name = "keyring-access"
+title = "Accesses keyrings, GnuPG or password stores"
+category = "credential-access"
+severity = "high"
+description = """
+Opens or lists GNOME keyrings, ~/.gnupg or ~/.password-store.
+"""
+rationale = """
+Keyrings and password stores hold many secrets at once, often including signing keys.
+"""
+references = []
+
+[match]
+kinds = ["file_open", "dir_list", "probe"]
+targets = ["$HOME/.local/share/keyrings*", "$HOME/.gnupg*", "$HOME/.password-store*", "$HOME/.config/KeePass*"]
+
+[[examples]]
+behavior = "dir_list import $HOME/.gnupg"
+expect = true
+
+[[examples]]
+behavior = "file_open import $HOME/.local/share/keyrings/login.keyring"
+expect = true
+
+[[examples]]
+behavior = "file_open import $HOME/.local/share/applications"
+expect = false

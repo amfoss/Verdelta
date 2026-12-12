@@ -1,0 +1,30 @@
+# VD-EXEC-005 -- Runs a program from a temporary or user-writable directory
+# Format: docs/rule-standard.md
+
+id = "VD-EXEC-005"
+name = "exec-from-writable-dir"
+title = "Runs a program from a temporary or user-writable directory"
+category = "execution"
+severity = "high"
+description = """
+Executes a binary or script located in /tmp, /var/tmp, /dev/shm, the sandbox TMPDIR, or
+user cache/data directories.
+"""
+rationale = """
+Droppers write a payload to a writable directory and run it from there; legitimate tools
+live in system or venv bin directories.
+"""
+references = ["https://attack.mitre.org/techniques/T1204/002/"]
+
+[match]
+kinds = ["exec"]
+targets = ["$TMP/*", "/tmp/*", "/var/tmp/*", "/dev/shm/*", "$HOME/.cache/*", "$HOME/.local/share/*", "$HOME/.config/*"]
+exclude_targets = ["$TMP/pip-*", "/tmp/pip-*"]
+
+[[examples]]
+behavior = "exec import $TMP/tmp*/payload | payload"
+expect = true
+
+[[examples]]
+behavior = "exec install $TMP/pip-build-env-*/overlay/bin/cmake | cmake .."
+expect = false

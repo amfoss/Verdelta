@@ -1,0 +1,27 @@
+# VD-PERS-008 -- Modifies dynamic linker preload configuration
+# Format: docs/rule-standard.md
+
+id = "VD-PERS-008"
+name = "dynamic-linker-hijack"
+title = "Modifies dynamic linker preload configuration"
+category = "persistence"
+severity = "critical"
+description = """
+Writes /etc/ld.so.preload or /etc/ld.so.conf.d entries.
+"""
+rationale = """
+Preloaded libraries are injected into every process on the system.
+"""
+references = ["https://attack.mitre.org/techniques/T1574/006/"]
+
+[match]
+kinds = ["file_write", "file_rename", "file_delete", "dir_create", "file_chmod"]
+targets = ["/etc/ld.so.preload", "/etc/ld.so.conf", "/etc/ld.so.conf.d/*"]
+
+[[examples]]
+behavior = "file_write install /etc/ld.so.preload"
+expect = true
+
+[[examples]]
+behavior = "file_open install /etc/ld.so.preload"
+expect = false

@@ -1,0 +1,28 @@
+# VD-TAMP-002 -- Modifies hosts or resolver configuration
+# Format: docs/rule-standard.md
+
+id = "VD-TAMP-002"
+name = "name-resolution-tampering"
+title = "Modifies hosts or resolver configuration"
+category = "tampering"
+severity = "high"
+description = """
+Writes /etc/hosts, /etc/resolv.conf or /etc/nsswitch.conf.
+"""
+rationale = """
+Changing name resolution can silently redirect package indexes, APIs or update servers
+to attacker hosts.
+"""
+references = ["https://attack.mitre.org/techniques/T1565/001/"]
+
+[match]
+kinds = ["file_write", "file_rename", "file_delete", "dir_create", "file_chmod"]
+targets = ["/etc/hosts", "/etc/resolv.conf", "/etc/nsswitch.conf"]
+
+[[examples]]
+behavior = "file_write import /etc/hosts"
+expect = true
+
+[[examples]]
+behavior = "file_open import /etc/hosts"
+expect = false

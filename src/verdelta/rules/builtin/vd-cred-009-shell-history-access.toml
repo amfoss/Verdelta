@@ -1,0 +1,31 @@
+# VD-CRED-009 -- Reads shell or REPL history
+# Format: docs/rule-standard.md
+
+id = "VD-CRED-009"
+name = "shell-history-access"
+title = "Reads shell or REPL history"
+category = "credential-access"
+severity = "medium"
+description = """
+Opens bash, zsh, fish, Python, psql, MySQL or Node REPL history files.
+"""
+rationale = """
+Command histories often contain pasted passwords, tokens and connection strings.
+"""
+false_positives = """
+Interactive shells/REPL tools that persist their own history (not expected at
+install/import).
+"""
+references = []
+
+[match]
+kinds = ["file_open", "probe"]
+targets = ["$HOME/.bash_history", "$HOME/.zsh_history", "$HOME/.zhistory", "$HOME/.python_history", "$HOME/.psql_history", "$HOME/.mysql_history", "$HOME/.node_repl_history", "$HOME/.local/share/fish/fish_history", "$HOME/.sqlite_history"]
+
+[[examples]]
+behavior = "file_open import $HOME/.bash_history"
+expect = true
+
+[[examples]]
+behavior = "file_open import $HOME/.bashrc"
+expect = false

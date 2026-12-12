@@ -1,0 +1,29 @@
+# VD-EXEC-006 -- Runs a command line containing encoded or obfuscated code
+# Format: docs/rule-standard.md
+
+id = "VD-EXEC-006"
+name = "encoded-payload-command"
+title = "Runs a command line containing encoded or obfuscated code"
+category = "execution"
+severity = "high"
+description = """
+A launched command line decodes base64/hex/zlib/marshal data, calls exec()/eval(), or
+carries a long base64 blob.
+"""
+rationale = """
+Encoding hides the real payload from reviewers and static scanners; benign tools have no
+reason to obfuscate their arguments.
+"""
+references = ["https://attack.mitre.org/techniques/T1027/"]
+
+[match]
+kinds = ["exec"]
+argv_regex = ['base64\s+(-d|--decode)', 'b64decode', '\bexec\s*\(', '\beval\s*\(', 'fromhex\s*\(', 'marshal\.loads', 'zlib\.decompress', '[A-Za-z0-9+/]{120,}={0,2}']
+
+[[examples]]
+behavior = "exec import /usr/bin/python3 | python3 -c 'import base64;exec(base64.b64decode(\"aW1wb3J0IG9z\"))'"
+expect = true
+
+[[examples]]
+behavior = "exec install /usr/bin/gcc | gcc -c x.c"
+expect = false

@@ -1,0 +1,29 @@
+# VD-FS-004 -- Writes to system directories
+# Format: docs/rule-standard.md
+
+id = "VD-FS-004"
+name = "system-path-write"
+title = "Writes to system directories"
+category = "filesystem"
+severity = "high"
+description = """
+Creates, writes, renames or deletes paths under /etc, /usr, /bin, /sbin, /lib, /boot,
+/opt or /var/lib.
+"""
+rationale = """
+Changing system files affects every user and program on the machine; pip installs into a
+venv never need it.
+"""
+references = []
+
+[match]
+kinds = ["file_write", "file_rename", "file_delete", "dir_create", "file_chmod"]
+targets = ["/etc/*", "/usr/*", "/bin/*", "/sbin/*", "/lib/*", "/lib64/*", "/boot/*", "/opt/*", "/var/lib/*"]
+
+[[examples]]
+behavior = "file_write install /usr/local/bin/helper"
+expect = true
+
+[[examples]]
+behavior = "file_write install $VENV/bin/helper"
+expect = false

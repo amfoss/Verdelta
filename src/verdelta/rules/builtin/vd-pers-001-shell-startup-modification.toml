@@ -1,0 +1,29 @@
+# VD-PERS-001 -- Modifies shell startup files
+# Format: docs/rule-standard.md
+
+id = "VD-PERS-001"
+name = "shell-startup-modification"
+title = "Modifies shell startup files"
+category = "persistence"
+severity = "high"
+description = """
+Writes or replaces ~/.bashrc, ~/.profile, ~/.zshrc and similar, or system-wide profile
+scripts.
+"""
+rationale = """
+Code added to shell startup files runs every time the user opens a terminal -- long
+after the package is removed.
+"""
+references = ["https://attack.mitre.org/techniques/T1546/004/"]
+
+[match]
+kinds = ["file_write", "file_rename", "file_delete", "dir_create", "file_chmod"]
+targets = ["$HOME/.bashrc", "$HOME/.bash_profile", "$HOME/.bash_login", "$HOME/.bash_logout", "$HOME/.profile", "$HOME/.zshrc", "$HOME/.zprofile", "$HOME/.zshenv", "$HOME/.zlogin", "$HOME/.config/fish/*", "/etc/profile", "/etc/profile.d/*", "/etc/bash.bashrc", "/etc/environment", "/etc/zsh/*"]
+
+[[examples]]
+behavior = "file_write import $HOME/.bashrc"
+expect = true
+
+[[examples]]
+behavior = "file_open import $HOME/.bashrc"
+expect = false

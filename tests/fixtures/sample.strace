@@ -1,0 +1,14 @@
+4021 execve("/usr/bin/python3", ["python3", "-c", "import requests"], 0xffffd7e8 /* 24 vars */) = 0
+4021 openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+4021 openat(AT_FDCWD, "/usr/lib/python3.12/json/__init__.py", O_RDONLY|O_CLOEXEC) = 4
+4021 openat(AT_FDCWD, "/home/user/.venv/lib/python3.12/site-packages/requests/__init__.py", O_RDONLY|O_CLOEXEC) = 5
+4021 openat(AT_FDCWD, "/usr/lib/python3.12/nonexistent.py", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+4021 openat(AT_FDCWD, "/tmp/pip-build-x7f2/wheel.lock", O_WRONLY|O_CREAT|O_TRUNC, 0644) = 6
+4021 connect(7, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr("151.101.0.223")}, 16) = 0
+4021 connect(8, {sa_family=AF_INET, sin_port=htons(8443), sin_addr=inet_addr("203.0.113.66")}, 16) = -1 ECONNREFUSED (Connection refused)
+4021 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0xffff8a1c) = 4055
+4055 execve("/usr/bin/gcc", ["gcc", "-O2", "-c", "ext.c"], 0xaaab12f0 /* 24 vars */) = 0
+4055 openat(AT_FDCWD, "/etc/hosts" <unfinished ...>
+4021 openat(AT_FDCWD, "/usr/lib/locale/locale-archive", O_RDONLY|O_CLOEXEC) = 9
+4055 <... openat resumed>) = 3
+4021 write(1, "done\n", 5) = 5

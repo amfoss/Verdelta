@@ -1,0 +1,37 @@
+# VD-NET-001 -- Attempts an outbound network connection
+# Format: docs/rule-standard.md
+
+id = "VD-NET-001"
+name = "outbound-connection"
+title = "Attempts an outbound network connection"
+category = "network"
+severity = "medium"
+description = """
+Calls connect() to a non-loopback IP address. Recorded even when the sandbox blocks the
+connection.
+"""
+rationale = """
+Install and import normally need no network once files are downloaded; a new destination
+is how stolen data leaves and second-stage payloads arrive.
+"""
+false_positives = """
+Packages that check for updates or send telemetry at import time.
+"""
+references = []
+
+[match]
+kinds = ["connect"]
+only_ip = true
+exclude_cidrs = ["127.0.0.0/8", "::1/128"]
+
+[[examples]]
+behavior = "connect import 203.0.113.7:443"
+expect = true
+
+[[examples]]
+behavior = "connect import 127.0.0.53:53"
+expect = false
+
+[[examples]]
+behavior = "connect import unix:/run/dbus/system_bus_socket"
+expect = false

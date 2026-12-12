@@ -1,0 +1,30 @@
+# VD-FS-003 -- Changes file permissions in a temporary or home directory
+# Format: docs/rule-standard.md
+
+id = "VD-FS-003"
+name = "chmod-in-writable-dir"
+title = "Changes file permissions in a temporary or home directory"
+category = "filesystem"
+severity = "medium"
+description = """
+Calls chmod on a file in /tmp, /var/tmp, /dev/shm, the sandbox TMPDIR or the home
+directory.
+"""
+rationale = """
+Making a freshly written file executable is the step between dropping a payload and
+running it.
+"""
+references = []
+
+[match]
+kinds = ["file_chmod"]
+targets = ["$TMP/*", "/tmp/*", "/var/tmp/*", "/dev/shm/*", "$HOME/*"]
+exclude_targets = ["$TMP/pip-*", "$HOME/.cache/*"]
+
+[[examples]]
+behavior = "file_chmod import $TMP/tmp*/payload"
+expect = true
+
+[[examples]]
+behavior = "file_chmod install $VENV/bin/foo"
+expect = false

@@ -1,0 +1,31 @@
+# VD-NET-005 -- Opens a listening network socket
+# Format: docs/rule-standard.md
+
+id = "VD-NET-005"
+name = "listening-socket"
+title = "Opens a listening network socket"
+category = "network"
+severity = "high"
+description = """
+Binds a socket to a non-zero port on a non-loopback address.
+"""
+rationale = """
+A package that starts listening for connections during install or import may be opening
+a backdoor.
+"""
+false_positives = """
+Development servers started explicitly by the user (not at import).
+"""
+references = []
+
+[match]
+kinds = ["bind"]
+exclude_cidrs = ["127.0.0.0/8", "::1/128"]
+
+[[examples]]
+behavior = "bind import 0.0.0.0:4444"
+expect = true
+
+[[examples]]
+behavior = "bind import 127.0.0.1:8080"
+expect = false

@@ -1,0 +1,30 @@
+# VD-RECON-002 -- Runs system reconnaissance commands
+# Format: docs/rule-standard.md
+
+id = "VD-RECON-002"
+name = "recon-command"
+title = "Runs system reconnaissance commands"
+category = "reconnaissance"
+severity = "low"
+description = """
+Runs whoami, id, uname, hostname, ip, ifconfig, netstat, ss, ps, env and similar.
+"""
+rationale = """
+Collecting user, host and network details is a typical first step before exfiltration.
+"""
+false_positives = """
+Build scripts calling uname to detect the platform.
+"""
+references = ["https://attack.mitre.org/techniques/T1082/"]
+
+[match]
+kinds = ["exec"]
+programs = ["whoami", "id", "uname", "hostname", "hostnamectl", "ifconfig", "ip", "netstat", "ss", "ps", "w", "who", "last", "lsb_release", "env", "printenv", "groups", "arp", "route", "nmcli", "iwconfig", "lscpu", "dmidecode"]
+
+[[examples]]
+behavior = "exec import /usr/bin/whoami | whoami"
+expect = true
+
+[[examples]]
+behavior = "exec install /usr/bin/gcc | gcc"
+expect = false

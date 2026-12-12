@@ -1,0 +1,37 @@
+# VD-PERS-004 -- Installs a Python startup hook (.pth / sitecustomize)
+# Format: docs/rule-standard.md
+
+id = "VD-PERS-004"
+name = "python-startup-hook"
+title = "Installs a Python startup hook (.pth / sitecustomize)"
+category = "persistence"
+severity = "high"
+description = """
+Writes a .pth file, sitecustomize.py or usercustomize.py into a site-packages directory.
+"""
+rationale = """
+Executable lines in .pth files and sitecustomize run on every Python start, in every
+program using that environment -- an invisible, persistent foothold.
+"""
+false_positives = """
+Packages that legitimately ship .pth files (coverage, some namespace-package shims);
+check the file's content.
+"""
+references = ["https://docs.python.org/3/library/site.html", "https://attack.mitre.org/techniques/T1546/"]
+
+[match]
+kinds = ["file_write", "file_rename"]
+targets = ["$SITE/*.pth", "$SITE/sitecustomize.py", "$SITE/usercustomize.py", "*/site-packages/*.pth", "*/site-packages/sitecustomize.py", "*/site-packages/usercustomize.py"]
+exclude_targets = ["$SITE/distutils-precedence.pth", "$SITE/__editable__*", "$SITE/_virtualenv.pth", "*/site-packages/distutils-precedence.pth"]
+
+[[examples]]
+behavior = "file_write install $SITE/zzz_init.pth"
+expect = true
+
+[[examples]]
+behavior = "file_write import $SITE/sitecustomize.py"
+expect = true
+
+[[examples]]
+behavior = "file_write install $SITE/distutils-precedence.pth"
+expect = false

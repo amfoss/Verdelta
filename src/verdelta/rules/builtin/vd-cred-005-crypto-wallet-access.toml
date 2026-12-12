@@ -1,0 +1,33 @@
+# VD-CRED-005 -- Accesses cryptocurrency wallets
+# Format: docs/rule-standard.md
+
+id = "VD-CRED-005"
+name = "crypto-wallet-access"
+title = "Accesses cryptocurrency wallets"
+category = "credential-access"
+severity = "high"
+description = """
+Opens or lists wallet directories of Bitcoin, Electrum, Ethereum, Monero, Litecoin,
+Exodus, Atomic or Solana.
+"""
+rationale = """
+Wallet files can be emptied irreversibly; several PyPI campaigns specifically hunted
+wallet keys.
+"""
+references = []
+
+[match]
+kinds = ["file_open", "dir_list", "probe"]
+targets = ["$HOME/.bitcoin*", "$HOME/.electrum*", "$HOME/.config/Electrum*", "$HOME/.ethereum*", "$HOME/.monero*", "$HOME/.bitmonero*", "$HOME/.litecoin*", "$HOME/.config/Exodus*", "$HOME/.config/atomic*", "$HOME/.atomic*", "$HOME/.config/solana*"]
+
+[[examples]]
+behavior = "dir_list import $HOME/.electrum/wallets"
+expect = true
+
+[[examples]]
+behavior = "file_open import $HOME/.config/solana/id.json"
+expect = true
+
+[[examples]]
+behavior = "file_open import $HOME/.bitbucket"
+expect = false

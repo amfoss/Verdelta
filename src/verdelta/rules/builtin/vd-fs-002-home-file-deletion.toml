@@ -1,0 +1,28 @@
+# VD-FS-002 -- Deletes files in the home directory
+# Format: docs/rule-standard.md
+
+id = "VD-FS-002"
+name = "home-file-deletion"
+title = "Deletes files in the home directory"
+category = "filesystem"
+severity = "high"
+description = """
+Deletes or renames away files in the user's home directory (outside ~/.cache).
+"""
+rationale = """
+Deleting user files is destructive (wipers, ransomware) or hides traces.
+"""
+references = ["https://attack.mitre.org/techniques/T1485/"]
+
+[match]
+kinds = ["file_delete"]
+targets = ["$HOME/*"]
+exclude_targets = ["$HOME/.cache/*"]
+
+[[examples]]
+behavior = "file_delete import $HOME/Documents/report.docx"
+expect = true
+
+[[examples]]
+behavior = "file_delete import $HOME/.cache/pip/x"
+expect = false
