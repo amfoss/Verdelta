@@ -101,6 +101,9 @@ _RANDOM_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"/([A-Za-z0-9_.-]+?)_[0-9a-f]{32}(?=/|$)"), r"/\1_*"),
     # tempfile.mkdtemp / mkstemp names
     (re.compile(r"/tmp[a-z0-9_]{6,10}(?=/|$|\.)"), "/tmp*"),
+    # tempfile names with an empty prefix, directly under the sandbox TMPDIR:
+    # $TMP/omsnolrw, $TMP/neb15j8h (seen from pip/setuptools on real runs)
+    (re.compile(r"(?<=^\$TMP)/[a-z0-9_]{8}(?=/|$)"), "/*"),
     # atomic bytecode writes: x.cpython-312.pyc.140231
     (re.compile(r"(\.pyc)\.\d+$"), r"\1.*"),
     (re.compile(r"^/proc/\d+(?=/|$)"), "/proc/<pid>"),
@@ -239,6 +242,18 @@ class Normalizer:
                 return None, "runtime-read"
             if not target.startswith(("/", "$")):
                 return None, "unresolved-relative-path"
+            if "/https:/" in target or "/http:/" in target:
+                # pip tried a URL as a local path (e.g. $WORK/https:/pypi.org/simple/x)
+                return None, "url-as-path"
+            if target.startswith("$WORK/") and phase != "import":
+                # $WORK is verdelta's own version directory. Nothing legitimate lives
+                # there except our wheelhouse/home/tmp (which have their own tokens);
+                # what remains is build-backend scratch (build/, *.egg-info/) and
+                # relative paths resolved against the wrong cwd. Writes that matter
+                # land in $SITE, $HOME or system paths and are kept.
+                return None, "build-scratch"
+            if target.startswith("$TMP/tmp*/") and target.endswith(("/input.json", "/output.json")):
+                return None, "build-hook-io"  # PEP 517 in-process hook files
             if phase == "install" and kind in FILE_MUTATE_KINDS and target.startswith("$SITE/"):
                 # pip writing a package's files: one behavior per top-level entry.
                 rel = target[len("$SITE/") :]

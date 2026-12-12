@@ -114,3 +114,37 @@ def test_installer_network_dropped_in_download_phase_only():
     attrs = {2: INSTALLER}
     assert not normalize_events(events, "download", CTX, attrs).behaviors
     assert normalize_events(events, "install", CTX, attrs).behaviors
+
+
+# --- lessons from the first real Linux run (vd-demo 1.0 -> 2.0, 2026-12-12) ------------
+
+
+def test_unprefixed_tempfile_names_collapse():
+    # pip/setuptools create 8-char temp names with no "tmp" prefix directly in TMPDIR;
+    # old and new runs get different names, which showed up as +/- noise in the diff.
+    assert N.path("/w/run-1/tmp/omsnolrw") == "$TMP/*"
+    assert N.path("/w/run-1/tmp/neb15j8h/x") == "$TMP/*/x"
+    assert N.path("/w/run-1/tmp/pip-build-env-a1b2c3d4") == "$TMP/pip-build-env-*"  # unchanged
+    assert N.path("/w/run-1/tmp/payload") == "$TMP/payload"  # 7 chars: a real name, kept
+
+
+def test_build_scratch_and_url_as_path_are_noise_outside_import():
+    events = [
+        Event("dir_create", 1, "/w/run-1/build/lib/vd_demo", seq=1),
+        Event("file_write", 1, "/w/run-1/vd_demo.egg-info/PKG-INFO", seq=2),
+        Event("probe", 1, "/w/run-1/https:/pypi.org/simple/setuptools", seq=3),
+        Event("file_write", 1, "/w/run-1/tmp/tmpa1b2c3d4/output.json", seq=4),
+        Event("file_write", 1, "/w/run-1/home/.bashrc", seq=5),  # the one that matters
+    ]
+    nr = run(events, phase="install")
+    assert [b.target for b in nr.behaviors] == ["$HOME/.bashrc"]
+    assert nr.dropped["build-scratch"] == 2
+    assert nr.dropped["url-as-path"] == 1
+    assert nr.dropped["build-hook-io"] == 1
+
+
+def test_work_dir_writes_are_kept_at_import():
+    # At import there is no build; a package writing into the working directory
+    # is its own behavior and must stay visible.
+    nr = run([Event("file_write", 1, "/w/run-1/dropped.bin", seq=1)], phase="import")
+    assert [b.target for b in nr.behaviors] == ["$WORK/dropped.bin"]
