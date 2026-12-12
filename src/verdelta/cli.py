@@ -3,6 +3,7 @@
     verdelta doctor                          is this machine ready (and safe) to trace?
     verdelta trace  NAME==VER                record install + import behavior (VM only)
     verdelta diff   NAME OLD NEW             trace both versions and report the delta
+    verdelta check  OLD_FILE NEW_FILE        every changed pin between two lock files, one report
     verdelta analyze OLD_DIR NEW_DIR         report from saved traces (works anywhere)
     verdelta scan   VERSION_DIR              judge one version alone (baseline mode)
     verdelta eval   MANIFEST                 detection / false-alarm numbers on a labelled set
@@ -150,6 +151,25 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("name", help="package name, e.g. requests")
     p.add_argument("old", help="the version you have now")
     p.add_argument("new", help="the version you are considering")
+    _add_trace_options(p)
+    _add_report_options(p)
+
+    p = sub.add_parser(
+        "check",
+        help="trace every changed pin between two requirement/lock files, one rolled-up report",
+    )
+    p.add_argument("old_file", type=Path, help="requirements.txt / uv.lock / poetry.lock before")
+    p.add_argument("new_file", type=Path, help="the same file after the update")
+    p.add_argument(
+        "--analyze-only",
+        action="store_true",
+        help="only use traces already in --out; never run package code",
+    )
+    p.add_argument(
+        "--no-reuse",
+        action="store_true",
+        help="trace again even if a version is already in --out",
+    )
     _add_trace_options(p)
     _add_report_options(p)
 
@@ -494,10 +514,61 @@ def cmd_parse(args) -> int:
     return EXIT_OK
 
 
+def cmd_check(args) -> int:
+    from verdelta.check import render_markdown, render_text, run_check
+    from verdelta.lockfile import LockfileError, load_pins
+    from verdelta.rules import SEVERITY_RANK, RuleError
+    from verdelta.sandbox import SandboxError
+
+    try:
+        old, new = load_pins(args.old_file), load_pins(args.new_file)
+        rules = _load_rules(args)
+    except (LockfileError, RuleError) as exc:
+        _err(str(exc))
+        return EXIT_INPUT
+    if args.runs < 1:
+        _err("--runs must be at least 1")
+        return EXIT_INPUT
+    tracer = None
+    if not args.analyze_only:
+        try:
+            tracer = _tracer(args)
+        except SandboxError as exc:
+            _err(f"{exc}\n(use --analyze-only to analyse traces you already have)")
+            return EXIT_FAILED
+    cr = run_check(
+        old,
+        new,
+        args.out.resolve(),
+        rules,
+        tracer,
+        reuse=not args.no_reuse,
+        log=lambda m: print(m, file=sys.stderr),
+    )
+    if args.json:
+        args.json.write_text(json.dumps(cr.to_dict(), indent=2) + "\n")
+    if args.markdown:
+        args.markdown.write_text(render_markdown(cr))
+    if args.format == "json":
+        print(json.dumps(cr.to_dict(), indent=2))
+    elif args.format == "markdown":
+        sys.stdout.write(render_markdown(cr))
+    else:
+        sys.stdout.write(render_text(cr))
+    if args.json or args.markdown:
+        written = [str(p) for p in (args.json, args.markdown) if p]
+        print(f"\nwritten: {', '.join(written)}", file=sys.stderr)
+    sev = cr.max_severity
+    if args.fail_on and sev and SEVERITY_RANK[sev] >= SEVERITY_RANK[args.fail_on]:
+        return EXIT_FINDINGS
+    return EXIT_OK
+
+
 COMMANDS = {
     "doctor": cmd_doctor,
     "trace": cmd_trace,
     "diff": cmd_diff,
+    "check": cmd_check,
     "analyze": cmd_analyze,
     "scan": cmd_scan,
     "eval": cmd_eval,
