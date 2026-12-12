@@ -221,3 +221,20 @@ change course this week, not in week 5.
 3. Evaluation target sizes (20/100) — confirm with mentor or shrink honestly.
 4. Where does the weekly roadmap the club requires live — this file, or a
    shorter version of it written by you?
+
+## 7. Phase 5 — integration: from CLI to final tool (after the core is validated on real traces)
+
+The diff engine answers "what changed in this package?". A tool people adopt answers
+it at the moment an update actually arrives: a Dependabot/Renovate PR or a lock-file
+edit. Phase 5 builds that path.
+
+| PR | Branch | Adds | Status |
+|---|---|---|---|
+| 10 | `feat/lockfile-check` | `verdelta check OLD NEW`: reads requirements.txt / uv.lock / poetry.lock / pdm.lock / pylock.toml / Pipfile.lock, finds every changed pin (transitive included), traces old+new of each, one rolled-up report; traces already in `--out` are reused (the cache) | built, 8 tests, not yet run on Linux |
+| 11 | `feat/github-action` | `action.yml` at repo root: runs `check` on the PR's lock-file change on a disposable GitHub runner, posts the Markdown report as a PR comment, fails the check at `--fail-on` | planned |
+| 12 | `feat/sarif-output` | SARIF export so findings appear in GitHub's Security tab | planned (stretch) |
+| 13 | `chore/pypi-release` | release workflow publishing to PyPI; `pip install verdelta` | planned (stretch) |
+
+Order of work stays: validate the core on real traces first (Phase B of the status
+plan), then PR 10 and 11. An Action built on an untested parser fails in public.
+Malicious samples are never run on GitHub runners; they stay in the isolated VM.
